@@ -15,5 +15,6 @@ unused_args = false
 
 ignore = {
     "611", -- Line containing only whitspace
-    "612" -- Line containing trailing whitespace
+    "612", -- Line containing trailing whitespace
+    "421" -- Shadowing definition of variable
 }
