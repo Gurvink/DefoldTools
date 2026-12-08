@@ -10,6 +10,11 @@ const ZOOM_STEPS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2
 const RECENT_STORAGE_KEY = 'audit-tool:recent';
 const GAME_DATE_STORAGE_KEY = 'audit-tool:game-date';
 const MAX_RECENT = 10;
+const UPLOAD_CONCURRENCY = 6;
+
+// Where dropped builds live: 'sw' = Cache Storage served by sw.js (https or localhost),
+// 'server' = uploaded to the Node server (plain http, where browsers block service workers).
+let storageMode = null;
 
 const MIME_TYPES = {
     html: 'text/html; charset=utf-8',
@@ -77,6 +82,9 @@ const TEXT = {
         noLongerStored: (name, kind) => `"${name}" is no longer stored. Drop the ${kind === 'zip' ? '.zip' : 'folder'} again to open it.`,
         readingFiles: 'Reading files…',
         preparingBuild: 'Preparing build…',
+        uploadingBuild: (done, total) => `Uploading build to the server (${done}/${total} files)…`,
+        openedAsFile: 'This page must be served by the Audit Tool server (run "npm start"), not opened as a file.',
+        needsServer: 'Over http this tool needs its own server: start it with "npm start" and open that address. On other hosting, open the tool via https.',
         connecting: 'Connecting…',
         justNow: 'just now',
         minutesAgo: n => `${n} min ago`,
@@ -126,6 +134,9 @@ const TEXT = {
         noLongerStored: (name, kind) => `"${name}" is niet meer opgeslagen. Zet de ${kind === 'zip' ? '.zip' : 'map'} opnieuw neer om hem te openen.`,
         readingFiles: 'Bestanden lezen…',
         preparingBuild: 'Build voorbereiden…',
+        uploadingBuild: (done, total) => `Build uploaden naar de server (${done}/${total} bestanden)…`,
+        openedAsFile: 'Deze pagina moet via de Audit Tool-server geopend worden (start "npm start"), niet als bestand.',
+        needsServer: 'Via http heeft deze tool zijn eigen server nodig: start hem met "npm start" en open dat adres. Op andere hosting open je de tool via https.',
         connecting: 'Verbinden…',
         justNow: 'zojuist',
         minutesAgo: n => `${n} min geleden`,
@@ -237,8 +248,8 @@ export function createGamePanel({ bus } = {}) {
     };
 
     let current = null;
-    const swReady = registerServiceWorker();
-    swReady.catch(err => setStatus(err.message || String(err), true));
+    const storageReady = prepareStorage();
+    storageReady.catch(err => setStatus(err.message || String(err), true));
 
     const emit = (type, detail) => bus?.dispatchEvent(new CustomEvent(type, { detail }));
     const emitGameEvent = (type, name, data, level) => emit('game:event', { type, name, data, level });
@@ -506,14 +517,12 @@ export function createGamePanel({ bus } = {}) {
             loadUrl(item.label);
             return;
         }
-        let stored = false;
-        try { stored = !!(await (await caches.open(CACHE_NAME)).match(item.url)); } catch { /* no cache */ }
-        if (!stored) {
+        try { await storageReady; } catch (err) { setRecentNote(err.message || String(err)); return; }
+        if (!(await isStored(item.url))) {
             removeRecent(item.key);
             setRecentNote(tr('noLongerStored', item.name, item.kind));
             return;
         }
-        try { await swReady; } catch (err) { setRecentNote(err.message || String(err)); return; }
         start({
             name: item.name,
             url: item.url,
@@ -543,7 +552,7 @@ export function createGamePanel({ bus } = {}) {
         deleteStoredBuilds(unused);
     });
 
-    swReady.then(() => keepOnlyStoredBuilds(recent.filter(r => r.base).map(r => r.base))).catch(() => {});
+    storageReady.then(() => keepOnlyStoredBuilds(recent.filter(r => r.base).map(r => r.base))).catch(() => {});
 
     async function load(filesPromise, fallbackName, source) {
         try {
@@ -552,10 +561,14 @@ export function createGamePanel({ bus } = {}) {
             const build = findBuild(files);
 
             setStatus(tr('preparingBuild'));
-            await swReady;
-            const id = Date.now().toString(36);
+            const mode = await storageReady;
+            const id = newBuildId();
             const baseUrl = new URL(`game/${id}/`, APP_BASE);
-            await writeToCache(build.files, baseUrl);
+            if (mode === 'sw') {
+                await writeToCache(build.files, baseUrl);
+            } else {
+                await uploadToServer(build.files, id, (done, total) => setStatus(tr('uploadingBuild', done, total)));
+            }
 
             const name = (await readTitle(build)) || build.rootName || fallbackName || 'Game';
             const url = new URL(encodePath(build.entry), baseUrl).href;
@@ -597,7 +610,7 @@ export function createGamePanel({ bus } = {}) {
         let reason = null;
         let html = '';
         try {
-            await swReady;
+            await storageReady;
             const res = await fetch(new URL(`proxy?url=${encodeURIComponent(pageUrl)}`, APP_BASE));
             if (res.headers.get('X-Audit-Proxy') !== '1') {
                 reason = 'this server has no /proxy. Start the tool with "npm start", or restart Vite so it picks up vite.config.mjs';
@@ -860,12 +873,71 @@ export function createGamePanel({ bus } = {}) {
     return root;
 }
 
-async function registerServiceWorker() {
-    if (!('serviceWorker' in navigator) || !('caches' in window)) {
-        throw new Error('This page must be opened via http://localhost (run "npm start"), not as a file.');
+async function prepareStorage() {
+    if (location.protocol === 'file:') throw new Error(tr('openedAsFile'));
+
+    // Browsers only allow service workers on https and localhost.
+    if (window.isSecureContext && 'serviceWorker' in navigator && 'caches' in window) {
+        try {
+            await navigator.serviceWorker.register(new URL('sw.js', APP_BASE), { scope: APP_BASE.pathname });
+            await navigator.serviceWorker.ready;
+            return (storageMode = 'sw');
+        } catch (err) {
+            console.warn('Audit Tool: service worker unavailable, trying the server instead', err);
+        }
     }
-    await navigator.serviceWorker.register(new URL('sw.js', APP_BASE), { scope: APP_BASE.pathname });
-    return navigator.serviceWorker.ready;
+
+    let hasServer = false;
+    try {
+        hasServer = (await fetch(new URL('api/builds', APP_BASE))).headers.get('X-Audit-Builds') === '1';
+    } catch { /* no server */ }
+    if (!hasServer) throw new Error(tr('needsServer'));
+    return (storageMode = 'server');
+}
+
+function newBuildId() {
+    return [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function uploadToServer(files, id, onProgress) {
+    const queue = [...files];
+    let done = 0;
+    onProgress(done, files.length);
+
+    async function worker() {
+        while (queue.length) {
+            const { path, data } = queue.shift();
+            const body = /\.html?$/i.test(path) ? injectBridge(await data.text()) : data;
+            const res = await fetch(new URL(`api/builds/${id}/${encodePath(path)}`, APP_BASE), { method: 'PUT', body });
+            if (!res.ok) {
+                let reason = '';
+                try { reason = (await res.json()).error; } catch { /* not json */ }
+                throw new Error(reason || `Uploading ${path} failed (HTTP ${res.status})`);
+            }
+            onProgress(++done, files.length);
+        }
+    }
+
+    try {
+        await Promise.all(Array.from({ length: Math.min(UPLOAD_CONCURRENCY, files.length) }, worker));
+    } catch (err) {
+        queue.length = 0;
+        deleteServerBuild(id);
+        throw err;
+    }
+}
+
+function deleteServerBuild(id) {
+    return fetch(new URL(`api/builds/${id}`, APP_BASE), { method: 'DELETE' }).catch(() => {});
+}
+
+async function isStored(url) {
+    try {
+        if (storageMode === 'server') return (await fetch(url, { method: 'HEAD', cache: 'no-store' })).ok;
+        return !!(await (await caches.open(CACHE_NAME)).match(url));
+    } catch {
+        return false;
+    }
 }
 
 async function writeToCache(files, baseUrl) {
@@ -952,7 +1024,16 @@ function saveRecent(list) {
 }
 
 async function deleteStoredBuilds(bases) {
-    if (!bases.length || !('caches' in window)) return;
+    if (!bases.length) return;
+    if (storageMode === 'server') {
+        // The server also removes builds by itself after a day.
+        for (const base of bases) {
+            const id = base.match(/\/game\/([a-f0-9]{32})\/$/)?.[1];
+            if (id && base.startsWith(APP_BASE.href)) deleteServerBuild(id);
+        }
+        return;
+    }
+    if (!('caches' in window)) return;
     try {
         const cache = await caches.open(CACHE_NAME);
         for (const request of await cache.keys()) {
@@ -962,7 +1043,7 @@ async function deleteStoredBuilds(bases) {
 }
 
 async function keepOnlyStoredBuilds(bases) {
-    if (!('caches' in window)) return;
+    if (storageMode !== 'sw') return;
     try {
         const cache = await caches.open(CACHE_NAME);
         for (const request of await cache.keys()) {

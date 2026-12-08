@@ -2,8 +2,8 @@ const fs = require('fs/promises');
 const path = require('path');
 
 const SIZES_FILE = path.join(__dirname, 'panels', 'sizes.json');
-const LOOPBACK = ['127.0.0.1', '::1', '::ffff:127.0.0.1'];
 const MAX_PIXELS = 10000;
+const MAX_SIZES = 200;
 
 function isSizesRequest(req) {
     try {
@@ -19,7 +19,6 @@ async function handleSizesRequest(req, res) {
         res.end(JSON.stringify(body));
     };
 
-    if (!LOOPBACK.includes(req.socket.remoteAddress)) return send(403, { error: 'Only available from this machine.' });
     if (req.method !== 'POST') return send(405, { error: 'Use POST.' });
 
     let entry;
@@ -40,6 +39,7 @@ async function handleSizesRequest(req, res) {
         const list = JSON.parse(text);
         if (!Array.isArray(list)) throw new Error('sizes.json is not a list.');
         if (list.some(s => s && s.name === entry.name)) return send(409, { error: `"${entry.name}" already exists.` });
+        if (list.length >= MAX_SIZES) return send(409, { error: `The list is full (${MAX_SIZES} sizes). Remove some from panels/sizes.json first.` });
 
         await fs.writeFile(SIZES_FILE, appendEntry(text, list, entry), 'utf8');
         send(200, entry);

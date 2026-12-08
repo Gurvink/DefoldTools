@@ -1,11 +1,19 @@
 const http = require('http');
+const https = require('https');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
-const { isProxyRequest, handleProxyRequest } = require('./proxy.cjs');
-const { isSizesRequest, handleSizesRequest } = require('./sizes-api.cjs');
+const { isProxyRequest, handleProxyRequest } = require('./proxy.js');
+const { isSizesRequest, handleSizesRequest } = require('./sizes-api.js');
+const { isBuildsRequest, handleBuildsRequest } = require('./builds-api.js');
 
 const PORT = Number(process.argv[2] || process.env.PORT || 8080);
 const ROOT = __dirname;
+// Optional https: set HTTPS_KEY and HTTPS_CERT to PEM files. Plain http works from other
+// machines too; there the server stores and serves dropped builds instead of the service worker.
+const TLS = process.env.HTTPS_KEY && process.env.HTTPS_CERT
+    ? { key: fs.readFileSync(process.env.HTTPS_KEY), cert: fs.readFileSync(process.env.HTTPS_CERT) }
+    : null;
 
 const TYPES = {
     '.html': 'text/html; charset=utf-8',
@@ -18,13 +26,17 @@ const TYPES = {
     '.ico': 'image/x-icon',
 };
 
-http.createServer((req, res) => {
+function handle(req, res) {
     if (isProxyRequest(req)) {
         handleProxyRequest(req, res);
         return;
     }
     if (isSizesRequest(req)) {
         handleSizesRequest(req, res);
+        return;
+    }
+    if (isBuildsRequest(req)) {
+        handleBuildsRequest(req, res);
         return;
     }
 
@@ -54,6 +66,14 @@ http.createServer((req, res) => {
         });
         res.end(data);
     });
-}).listen(PORT, () => {
-    console.log(`Audit Tool running at http://localhost:${PORT}`);
+}
+
+const server = TLS ? https.createServer(TLS, handle) : http.createServer(handle);
+server.listen(PORT, () => {
+    const scheme = TLS ? 'https' : 'http';
+    console.log(`Audit Tool running at ${scheme}://localhost:${PORT}`);
+    const addresses = Object.values(os.networkInterfaces()).flat()
+        .filter(a => a && a.family === 'IPv4' && !a.internal)
+        .map(a => `${scheme}://${a.address}:${PORT}`);
+    if (addresses.length) console.log(`From other machines: ${addresses.join('  ')}`);
 });

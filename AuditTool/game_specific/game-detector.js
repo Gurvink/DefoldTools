@@ -1,5 +1,3 @@
-import { init as initRodeDraad } from './rodeDraad.js';
-
 let game;
 let variant;
 let gameConfig;
@@ -24,7 +22,9 @@ export function processGameConfig(gameconfig) {
 function initGame() {
     switch (game) {
         case 'RODE_DRAAD':
-            initRodeDraad(variant);
+            import("./rodeDraad.js").then(module => {
+                module.init(gameConfig);
+            })
             break;
         default:
             window.parent.send('warn', `Game ${game} not supported`);
