@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Audit Tool</title>
+        <link rel="stylesheet" href="styles.css">
+    </head>
+
+    <body>
+        <div id="banner"></div>
+        <main id="grid" class="grid"></main>
+
+        <script type="module">
+            import { createBanner } from './panels/banner.js';
+            import { createTestsPanel } from './panels/tests-panel.js';
+            import { createGamePanel } from './panels/game-panel.js';
+            import { createEventLogPanel } from './panels/event-log-panel.js';
+            import { createStatsPanel } from './panels/stats-panel.js';
+
+            const LAYOUT = {
+                columns: '320px 1fr 420px',
+                rows: '1fr auto',
+                gap: '8px',
+                areas: [
+                    'tests game  log',
+                    'tests stats log',
+                ],
+            };
+
+            const bus = new EventTarget();
+
+            document.getElementById('banner').replaceWith(createBanner());
+
+            const panels = {
+                tests: createTestsPanel({ bus }),
+                game: createGamePanel({ bus }),
+                stats: createStatsPanel({ bus }),
+                log: createEventLogPanel({ bus }),
+            };
+
+            const grid = document.getElementById('grid');
+            grid.style.gridTemplateColumns = LAYOUT.columns;
+            grid.style.gridTemplateRows = LAYOUT.rows;
+            grid.style.gridTemplateAreas = LAYOUT.areas.map(r => `"${r}"`).join(' ');
+            grid.style.gap = LAYOUT.gap;
+
+            for (const [area, element] of Object.entries(panels)) {
+                element.style.gridArea = area;
+                grid.appendChild(element);
+            }
+        </script>
+    </body>
+
+</html>

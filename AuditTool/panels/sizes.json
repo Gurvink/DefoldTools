@@ -1,0 +1,48 @@
+
+[
+  { "name": "iPhone SE", "width": 375, "height": 667 },
+  { "name": "iPhone 13 mini", "width": 375, "height": 812 },
+  { "name": "iPhone 13 / 14", "width": 390, "height": 844 },
+  { "name": "iPhone 15 / 16", "width": 393, "height": 852 },
+  { "name": "iPhone 15 Pro Max", "width": 430, "height": 932 },
+  { "name": "iPhone 16 Pro", "width": 402, "height": 874 },
+  { "name": "iPhone 16 Pro Max", "width": 440, "height": 956 },
+  { "name": "iPhone 17", "width": 402, "height": 874 },
+  { "name": "iPhone 17 Pro Max", "width": 440, "height": 956 },
+  { "name": "iPhone Air", "width": 420, "height": 912 },
+
+  { "name": "Android Small", "width": 360, "height": 640 },
+  { "name": "Samsung Galaxy A06", "width": 360, "height": 800 },
+  { "name": "Samsung Galaxy S24", "width": 360, "height": 780 },
+  { "name": "Samsung Galaxy S25", "width": 360, "height": 780 },
+  { "name": "Samsung Galaxy Z Flip7", "width": 360, "height": 840 },
+  { "name": "Samsung Galaxy Z Fold5 (Closed)", "width": 344, "height": 882 },
+  { "name": "Samsung Galaxy Z Fold5 (Open)", "width": 690, "height": 829 },
+  { "name": "Google Pixel 8", "width": 412, "height": 915 },
+  { "name": "Google Pixel 9", "width": 412, "height": 923 },
+  { "name": "Google Pixel 10 Pro XL", "width": 448, "height": 998 },
+
+  { "name": "iPad Mini", "width": 744, "height": 1133 },
+  { "name": "iPad Air 11", "width": 820, "height": 1180 },
+  { "name": "iPad Pro 11", "width": 834, "height": 1210 },
+  { "name": "iPad Pro 13", "width": 1032, "height": 1376 },
+  { "name": "Galaxy Tab S10+", "width": 876, "height": 1400 },
+
+  { "name": "Small Laptop", "width": 1280, "height": 720 },
+  { "name": "Laptop", "width": 1366, "height": 768 },
+  { "name": "Laptop Full HD Scaled", "width": 1536, "height": 864 },
+  { "name": "MacBook Air 13", "width": 1470, "height": 956 },
+  { "name": "MacBook Pro 14", "width": 1512, "height": 982 },
+  { "name": "MacBook Pro 16", "width": 1728, "height": 1117 },
+
+  { "name": "Desktop 720p", "width": 1280, "height": 720 },
+  { "name": "Desktop 1080p", "width": 1920, "height": 1080 },
+  { "name": "Desktop 1440p", "width": 2560, "height": 1440 },
+  { "name": "Desktop 4K", "width": 3840, "height": 2160 },
+  { "name": "Ultrawide", "width": 3440, "height": 1440 },
+
+  { "name": "Small Embed", "width": 640, "height": 360 },
+  { "name": "Medium Embed", "width": 800, "height": 450 },
+  { "name": "Large Embed", "width": 1024, "height": 576 },
+  { "name": "60×120", "width": 60, "height": 120 }
+]

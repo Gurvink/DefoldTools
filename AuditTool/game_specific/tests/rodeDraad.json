@@ -1,0 +1,151 @@
+{
+    "Rode Draad": [
+        {
+            "title_en": "Puzzle loads",
+            "title_nl": "Puzzel laadt",
+            "description_en": "Today's puzzle loads and shows 16 words",
+            "description_nl": "De puzzel van vandaag laadt en toont 16 woorden",
+            "id": "puzzle-loads"
+        },
+        {
+            "title_en": "Words readable",
+            "title_nl": "Woorden leesbaar",
+            "description_en": "All words fit in their tiles and are not cut off, also long words and on small screens",
+            "description_nl": "Alle woorden passen in hun tegel en vallen er niet af, ook lange woorden en op kleine schermen",
+            "id": "words-readable"
+        },
+        {
+            "title_en": "Select 4",
+            "title_nl": "Selecteer 4",
+            "description_en": "Player is able to select 4 items",
+            "description_nl": "De speler kan 4 items selecteren",
+            "id": "select"
+        },
+        {
+            "title_en": "Max 4 selected",
+            "title_nl": "Max 4 geselecteerd",
+            "description_en": "A 5th item cannot be selected while 4 are selected",
+            "description_nl": "Een 5e item kan niet geselecteerd worden als er al 4 geselecteerd zijn",
+            "id": "select-max"
+        },
+        {
+            "title_en": "Deselect",
+            "title_nl": "Deselecteren",
+            "description_en": "Tapping a selected item deselects it",
+            "description_nl": "Op een geselecteerd item tikken deselecteert het",
+            "id": "deselect"
+        },
+        {
+            "title_en": "Deselect all",
+            "title_nl": "Alles deselecteren",
+            "description_en": "The deselect button clears the whole selection",
+            "description_nl": "De deselecteer-knop maakt de hele selectie leeg",
+            "id": "deselect-all"
+        },
+        {
+            "title_en": "Submit disabled",
+            "title_nl": "Insturen uitgeschakeld",
+            "description_en": "Submit only works when exactly 4 items are selected",
+            "description_nl": "Insturen werkt alleen als er precies 4 items geselecteerd zijn",
+            "id": "submit-disabled"
+        },
+        {
+            "title_en": "Shuffle",
+            "title_nl": "Schudden",
+            "description_en": "Shuffle reorders the remaining words and keeps the current selection",
+            "description_nl": "Schudden zet de overgebleven woorden in een andere volgorde en behoudt de selectie",
+            "id": "shuffle"
+        },
+        {
+            "title_en": "Correct group",
+            "title_nl": "Goede groep",
+            "description_en": "Submitting a correct group reveals it with its color and connection, and removes the words from the grid",
+            "description_nl": "Een goede groep insturen toont de groep met kleur en verband, en haalt de woorden uit het rooster",
+            "id": "correct-group"
+        },
+        {
+            "title_en": "Wrong group",
+            "title_nl": "Foute groep",
+            "description_en": "Submitting a wrong group shows feedback and uses up one mistake",
+            "description_nl": "Een foute groep insturen geeft feedback en kost één fout",
+            "id": "wrong-group"
+        },
+        {
+            "title_en": "One away",
+            "title_nl": "Bijna goed",
+            "description_en": "A guess with 3 of 4 correct shows a 'one away' hint",
+            "description_nl": "Een gok met 3 van de 4 goed toont een 'bijna goed' hint",
+            "id": "one-away"
+        },
+        {
+            "title_en": "Same guess twice",
+            "title_nl": "Dezelfde gok twee keer",
+            "description_en": "Submitting a wrong guess that was already tried is blocked and does not cost a mistake",
+            "description_nl": "Een foute gok die al geprobeerd is opnieuw insturen wordt geblokkeerd en kost geen fout",
+            "id": "repeat-guess"
+        },
+        {
+            "title_en": "Mistakes counter",
+            "title_nl": "Foutenteller",
+            "description_en": "The remaining mistakes are shown and update after each wrong guess",
+            "description_nl": "Het aantal overgebleven fouten wordt getoond en past zich aan na elke foute gok",
+            "id": "mistakes-counter"
+        },
+        {
+            "title_en": "Win",
+            "title_nl": "Winnen",
+            "description_en": "Finding all 4 groups ends the game with a win screen",
+            "description_nl": "Alle 4 groepen vinden beëindigt het spel met een winscherm",
+            "id": "win"
+        },
+        {
+            "title_en": "Lose",
+            "title_nl": "Verliezen",
+            "description_en": "Running out of mistakes ends the game and reveals the remaining groups",
+            "description_nl": "Als de fouten op zijn eindigt het spel en worden de overgebleven groepen getoond",
+            "id": "lose"
+        },
+        {
+            "title_en": "Answers match",
+            "title_nl": "Antwoorden kloppen",
+            "description_en": "The groups shown in the game match the answers logged by the AuditTool",
+            "description_nl": "De groepen in het spel komen overeen met de antwoorden die de AuditTool logt",
+            "id": "answers-match"
+        },
+        {
+            "title_en": "Input locked after end",
+            "title_nl": "Invoer geblokkeerd na einde",
+            "description_en": "After winning or losing, words can no longer be selected or submitted",
+            "description_nl": "Na winnen of verliezen kunnen er geen woorden meer geselecteerd of ingestuurd worden",
+            "id": "input-locked"
+        },
+        {
+            "title_en": "Progress saved",
+            "title_nl": "Voortgang opgeslagen",
+            "description_en": "Reloading mid-game restores found groups and mistakes",
+            "description_nl": "Herladen tijdens het spel herstelt gevonden groepen en fouten",
+            "id": "progress-saved"
+        },
+        {
+            "title_en": "Finished puzzle saved",
+            "title_nl": "Afgeronde puzzel opgeslagen",
+            "description_en": "Reloading after finishing shows the end state instead of a fresh puzzle",
+            "description_nl": "Herladen na afronden toont de eindstand in plaats van een nieuwe puzzel",
+            "id": "finished-saved"
+        },
+        {
+            "title_en": "Share result",
+            "title_nl": "Resultaat delen",
+            "description_en": "The share button copies or shares the result without revealing the answers",
+            "description_nl": "De deel-knop kopieert of deelt het resultaat zonder de antwoorden te verklappen",
+            "id": "share-result"
+        },
+        {
+            "title_en": "How to play",
+            "title_nl": "Uitleg",
+            "description_en": "The instructions can be opened and closed",
+            "description_nl": "De uitleg kan geopend en gesloten worden",
+            "id": "how-to-play"
+        }
+    ]
+}

@@ -1,0 +1,19 @@
+{
+    "DEFAULT": [
+        {
+            "title_en": "Game loads",
+            "title_nl": "Game laadt",
+            "description_en": "Build loads and reaches the first screen without errors",
+            "description_nl": "De build laadt en bereikt het eerste scherm zonder fouten",
+            "id": "game-loads"
+        },
+        {
+            "title_en": "No errors",
+            "title_nl": "Geen fouten",
+            "description_en": "No errors appear in the console while playing",
+            "description_nl": "Er verschijnen geen fouten in de console tijdens het spelen",
+            "id": "no-errors",
+            "auto": "no-errors"
+        }
+    ]
+}

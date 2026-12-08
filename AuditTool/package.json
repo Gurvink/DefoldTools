@@ -1,0 +1,9 @@
+{
+  "name": "audit-tool",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Test checklist, Defold HTML5 game runner and event log in one page",
+  "scripts": {
+    "start": "node server.js 8080"
+  }
+}
