@@ -11,9 +11,6 @@ const RECENT_STORAGE_KEY = 'audit-tool:recent';
 const GAME_DATE_STORAGE_KEY = 'audit-tool:game-date';
 const MAX_RECENT = 10;
 const UPLOAD_CONCURRENCY = 6;
-
-// Where dropped builds live: 'sw' = Cache Storage served by sw.js (https or localhost),
-// 'server' = uploaded to the Node server (plain http, where browsers block service workers).
 let storageMode = null;
 
 const MIME_TYPES = {
@@ -876,7 +873,6 @@ export function createGamePanel({ bus } = {}) {
 async function prepareStorage() {
     if (location.protocol === 'file:') throw new Error(tr('openedAsFile'));
 
-    // Browsers only allow service workers on https and localhost.
     if (window.isSecureContext && 'serviceWorker' in navigator && 'caches' in window) {
         try {
             await navigator.serviceWorker.register(new URL('sw.js', APP_BASE), { scope: APP_BASE.pathname });
@@ -1026,7 +1022,6 @@ function saveRecent(list) {
 async function deleteStoredBuilds(bases) {
     if (!bases.length) return;
     if (storageMode === 'server') {
-        // The server also removes builds by itself after a day.
         for (const base of bases) {
             const id = base.match(/\/game\/([a-f0-9]{32})\/$/)?.[1];
             if (id && base.startsWith(APP_BASE.href)) deleteServerBuild(id);

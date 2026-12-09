@@ -354,6 +354,23 @@ button, input, select { font: inherit; color: inherit; }
 .test-desc { display: block; color: var(--muted); font-size: 12px; }
 .test-item.status-pass .test-title { color: var(--muted); }
 .test-item.status-fail .test-title { color: var(--err); }
+.test-title, .test-desc, .test-auto-detail { cursor: pointer; }
+.test-comment-icon { margin-left: 6px; font-size: 11px; }
+.test-comment-input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 6px;
+    padding: 4px 6px;
+    resize: vertical;
+    font: inherit;
+    font-size: 12px;
+    color: var(--text);
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+.test-comment-input:focus { outline: none; border-color: var(--accent, var(--border)); }
 
 .test-delete {
     visibility: hidden;

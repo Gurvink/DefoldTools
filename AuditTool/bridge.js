@@ -294,7 +294,6 @@
             blockedUrls[debugUrl] = (data) => {
                 originalLog('AuditTool blocked URL:', debugUrl, data);
             };
-            send('custom', 'Blocked URL: ' + debugUrl, { url: url });
         }
     }
 
@@ -382,8 +381,6 @@
     let xhrResponseGet = Object.getOwnPropertyDescriptor(XMLHttpRequest.prototype, 'response').get;
     let xhrResponseTextGet = Object.getOwnPropertyDescriptor(XMLHttpRequest.prototype, 'responseText').get;
 
-    // Overrides response/responseText on this XHR instance so the game reads the modified body,
-    // regardless of whether it uses onload, onreadystatechange or addEventListener.
     function patchXhrResponse(xhr, hook, info) {
         let cached = null;
         function modifiedText() {
@@ -393,7 +390,7 @@
             if (type === '' || type === 'text') text = xhrResponseTextGet.call(xhr);
             else if (type === 'arraybuffer') text = new TextDecoder().decode(xhrResponseGet.call(xhr));
             else if (type === 'json') text = JSON.stringify(xhrResponseGet.call(xhr));
-            else return null; // blob/document: not supported
+            else return null;
             cached = applyResponseHook(hook, text, { url: xhr.responseURL || info.url, method: info.method, status: xhr.status });
             return cached;
         }

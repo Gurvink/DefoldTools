@@ -23,6 +23,9 @@ const UI = {
         autoTitle: 'Checked automatically by reading the game. It can\'t be changed by hand.',
         autoWaiting: 'Waiting for a game to load',
         autoUnknown: name => `Unknown automatic check: ${name}`,
+        commentToggle: 'Click to add or edit a comment',
+        commentPlaceholder: 'Comment',
+        hasComment: 'Has a comment',
     },
     nl: {
         title: 'Tests',
@@ -42,6 +45,9 @@ const UI = {
         autoTitle: 'Wordt automatisch gecontroleerd door de game uit te lezen. Kan niet met de hand worden aangepast.',
         autoWaiting: 'Wachten tot er een game geladen is',
         autoUnknown: name => `Onbekende automatische controle: ${name}`,
+        commentToggle: 'Klik om een opmerking toe te voegen of te bewerken',
+        commentPlaceholder: 'Opmerking',
+        hasComment: 'Heeft een opmerking',
     },
 };
 
@@ -51,9 +57,9 @@ export function createTestsPanel({ bus } = {}) {
     let tests = load();
     let language = getSettings().language;
     const collapsed = new Set();
+    const openComments = new Set();
     let pause = null;
     let gameTree = [];
-    // Automatic test runners by test id; empty until a game loads.
     const autoRunners = new Map();
     let gameLoaded = false;
 
@@ -131,7 +137,16 @@ export function createTestsPanel({ bus } = {}) {
 
         applyAutoStatus();
 
+        // The list is rebuilt on every render (also from game events), so keep the cursor in a comment box being typed in.
+        const focused = document.activeElement?.matches?.('.test-comment-input') && list.contains(document.activeElement)
+            ? { id: document.activeElement.closest('.test-item').dataset.id, start: document.activeElement.selectionStart, end: document.activeElement.selectionEnd }
+            : null;
         list.replaceChildren(...mergeTrees(CATEGORY_TREE, gameTree).map(renderCategory).filter(Boolean));
+        if (focused) {
+            const input = [...list.querySelectorAll('.test-comment-input')].find(x => x.closest('.test-item').dataset.id === focused.id);
+            input?.focus();
+            input?.setSelectionRange(focused.start, focused.end);
+        }
         renderPause();
 
         const { pass, fail } = renderCount(count, tests);
@@ -209,6 +224,14 @@ export function createTestsPanel({ bus } = {}) {
         const title = document.createElement('span');
         title.className = 'test-title';
         title.textContent = translate(test.title, language);
+        title.title = t('commentToggle');
+        if (test.comment?.trim()) {
+            const icon = document.createElement('span');
+            icon.className = 'test-comment-icon';
+            icon.textContent = '💬';
+            icon.title = t('hasComment');
+            title.appendChild(icon);
+        }
         if (test.auto) {
             const badge = document.createElement('span');
             badge.className = 'test-auto-badge';
@@ -228,6 +251,14 @@ export function createTestsPanel({ bus } = {}) {
             result.className = 'test-auto-detail';
             result.textContent = autoDetail(test);
             text.appendChild(result);
+        }
+        if (openComments.has(test.id)) {
+            const input = document.createElement('textarea');
+            input.className = 'test-comment-input';
+            input.rows = 2;
+            input.placeholder = t('commentPlaceholder');
+            input.value = test.comment || '';
+            text.appendChild(input);
         }
 
         li.append(marks, text);
@@ -256,6 +287,7 @@ export function createTestsPanel({ bus } = {}) {
                 if (gameLoaded && test.auto) startAutoRunner(test);
             } else if (tests[index].fromGame) {
                 test.status = tests[index].status;
+                test.comment = tests[index].comment;
                 tests[index] = test;
                 updated.push(test.id);
             } else {
@@ -295,7 +327,6 @@ export function createTestsPanel({ bus } = {}) {
         render();
     }
 
-    // A new game starts the automatic tests over.
     bus?.addEventListener('game:load', () => {
         if (gameTree.length) {
             tests = tests.filter(test => !test.fromGame);
@@ -369,6 +400,10 @@ export function createTestsPanel({ bus } = {}) {
     }, true);
 
     list.addEventListener('click', e => {
+        if (e.target.closest('.test-title, .test-desc, .test-auto-detail')) {
+            toggleComment(e.target.closest('.test-item').dataset.id);
+            return;
+        }
         const button = e.target.closest('button.test-mark');
         if (!button) return;
         const test = tests.find(x => x.id === button.closest('.test-item').dataset.id);
@@ -377,6 +412,36 @@ export function createTestsPanel({ bus } = {}) {
         test.status = test.status === status ? null : status;
         render();
         scheduleAutoContinue();
+    });
+
+    function toggleComment(id) {
+        if (openComments.has(id)) openComments.delete(id);
+        else openComments.add(id);
+        render();
+        const input = [...list.querySelectorAll('.test-comment-input')].find(x => x.closest('.test-item').dataset.id === id);
+        if (input) {
+            input.focus();
+            input.setSelectionRange(input.value.length, input.value.length);
+        }
+    }
+
+    list.addEventListener('input', e => {
+        if (!e.target.matches('.test-comment-input')) return;
+        const item = e.target.closest('.test-item');
+        const test = tests.find(x => x.id === item.dataset.id);
+        if (!test) return;
+        test.comment = e.target.value;
+        const title = item.querySelector('.test-title');
+        let icon = title.querySelector('.test-comment-icon');
+        if (test.comment.trim() && !icon) {
+            icon = document.createElement('span');
+            icon.className = 'test-comment-icon';
+            icon.textContent = '💬';
+            icon.title = t('hasComment');
+            title.insertBefore(icon, title.querySelector('.test-auto-badge'));
+        } else if (!test.comment.trim()) {
+            icon?.remove();
+        }
     });
 
     const AUTO_CONTINUE_DELAY = 200;
@@ -405,7 +470,8 @@ export function createTestsPanel({ bus } = {}) {
     });
 
     resetButton.addEventListener('click', () => {
-        tests = [...load(), ...tests.filter(test => test.fromGame).map(test => ({ ...test, status: null }))];
+        tests = [...load(), ...tests.filter(test => test.fromGame).map(test => ({ ...test, status: null, comment: '' }))];
+        openComments.clear();
         render();
     });
 
@@ -421,6 +487,7 @@ export function createTestsPanel({ bus } = {}) {
                 category: test.categoryKey,
                 ...(test.auto && { automatic: true, detail: autoDetail(test) }),
                 result: test.status === 'pass' ? 'works' : test.status === 'fail' ? 'does not work' : 'untested',
+                ...(test.comment?.trim() && { comment: test.comment.trim() }),
             })),
         };
         download(`audit-tests-${Date.now()}.json`, JSON.stringify(report, null, 2));

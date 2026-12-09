@@ -40,8 +40,6 @@ function isPrivateAddress(address) {
     return PRIVATE.check(address, family === 4 ? 'ipv4' : 'ipv6');
 }
 
-// The person sits at this machine. Behind a reverse proxy every request comes from loopback,
-// so a forwarding header means the request really came from elsewhere.
 function isLocalClient(req) {
     return LOOPBACK.includes(req.socket.remoteAddress) &&
         !req.headers['x-forwarded-for'] && !req.headers['forwarded'] && !req.headers['x-real-ip'];
@@ -69,8 +67,6 @@ function handleProxyRequest(req, res) {
     return forward(req, res, url, false);
 }
 
-// game/remote/<base64url of the game's folder URL>/<path inside it>: the server-side twin of the
-// same route in sw.js, for browsers where the service worker cannot run (plain http, not localhost).
 function handleRemoteGame(req, res) {
     const rest = req.url.slice(REMOTE_GAME_PREFIX.length);
     const slash = rest.indexOf('/');
@@ -156,7 +152,6 @@ function request(url, method, headers, body, blockPrivate, redirectsLeft = MAX_R
     });
 }
 
-// Checks the address the name resolves to at connect time, so DNS tricks cannot reach the private network.
 function safeLookup(hostname, options, callback) {
     dns.lookup(hostname, options, (err, address, family) => {
         if (err) return callback(err);

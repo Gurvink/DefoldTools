@@ -26,6 +26,10 @@ function initGame() {
                 module.init(gameConfig);
             })
             break;
+        case 'SUDOKU':
+            import("./memoku.js").then(module => {
+                module.init(gameConfig);
+            })
         default:
             window.parent.send('warn', `Game ${game} not supported`);
             break;

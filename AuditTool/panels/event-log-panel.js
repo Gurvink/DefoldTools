@@ -177,16 +177,6 @@ export function createEventLogPanel({ bus, clearOnLoad = true } = {}) {
         applyFilters();
     });
 
-    // Double-click: show only this type. The two preceding clicks toggle off/on (net no-op).
-    filters.addEventListener('dblclick', e => {
-        const b = e.target.closest('button[data-type]');
-        if (!b) return;
-        getSelection()?.removeAllRanges();
-        enabledTypes.clear();
-        enabledTypes.add(b.dataset.type);
-        applyFilters();
-    });
-
     function applyFilters() {
         for (const btn of filters.children) btn.classList.toggle('active', enabledTypes.has(btn.dataset.type));
         rerender();

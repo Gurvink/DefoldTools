@@ -3,14 +3,12 @@ const https = require('https');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { isProxyRequest, handleProxyRequest } = require('./proxy.js');
-const { isSizesRequest, handleSizesRequest } = require('./sizes-api.js');
-const { isBuildsRequest, handleBuildsRequest } = require('./builds-api.js');
+const { isProxyRequest, handleProxyRequest } = require('./proxy.cjs');
+const { isSizesRequest, handleSizesRequest } = require('./sizes-api.cjs');
+const { isBuildsRequest, handleBuildsRequest } = require('./builds-api.cjs');
 
 const PORT = Number(process.argv[2] || process.env.PORT || 8080);
 const ROOT = __dirname;
-// Optional https: set HTTPS_KEY and HTTPS_CERT to PEM files. Plain http works from other
-// machines too; there the server stores and serves dropped builds instead of the service worker.
 const TLS = process.env.HTTPS_KEY && process.env.HTTPS_CERT
     ? { key: fs.readFileSync(process.env.HTTPS_KEY), cert: fs.readFileSync(process.env.HTTPS_CERT) }
     : null;

@@ -1,6 +1,3 @@
-// Stores dropped builds on the server and serves them under /game/<id>/.
-// Used when the page is opened over plain http from another machine: browsers only allow
-// the service worker (which normally serves dropped builds) on https or localhost.
 const fs = require('fs');
 const fsp = require('fs/promises');
 const os = require('os');
@@ -8,9 +5,9 @@ const path = require('path');
 
 const BUILDS_DIR = path.join(os.tmpdir(), 'audit-tool-builds');
 const ID_RE = /^[a-f0-9]{32}$/;
-const MAX_FILE_BYTES = 1024 ** 3;          // 1 GB per file
-const MAX_TOTAL_BYTES = 5 * 1024 ** 3;     // 5 GB for all stored builds together
-const MAX_AGE_MS = 24 * 60 * 60 * 1000;    // builds are removed after a day
+const MAX_FILE_BYTES = 1024 ** 3;
+const MAX_TOTAL_BYTES = 5 * 1024 ** 3;
+const MAX_AGE_MS = 24 * 60 * 60 * 1000;    
 
 const MIME_TYPES = {
     '.html': 'text/html; charset=utf-8',
@@ -99,7 +96,6 @@ async function handleBuildsRequest(req, res) {
     }
 }
 
-// Maps a URL path inside a build to a file on disk, refusing anything outside the build folder.
 function resolveFile(id, urlPath) {
     let parts;
     try {
