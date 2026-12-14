@@ -43,7 +43,7 @@ local function write_file(path, content)
 end
 
 
-function patch_platform_settings(platform, app_type, platform_path)
+local function patch_platform_settings(platform, app_type, platform_path)
     print("Patching platform", platform, app_type)
 
     local platform_key = PLATFORM_TO_PLATS[platform]
@@ -83,7 +83,7 @@ function patch_platform_settings(platform, app_type, platform_path)
     print("Patched platform settings")
 end
 
-function patch_gamemanager_debug(debug_enabled, gamemanger_path)
+local function patch_gamemanager_debug(debug_enabled, gamemanger_path)
     print("Patching gamemanager debug to", debug_enabled, gamemanger_path)
     local bypass_value = debug_enabled and "false" or "true"
     local text = read_file(gamemanger_path)
@@ -102,7 +102,7 @@ function patch_gamemanager_debug(debug_enabled, gamemanger_path)
     end
 end
 
-function patch_amplitude_settings(amplitude_enabled, amplitude_region_lock, config_path)
+local function patch_amplitude_settings(amplitude_enabled, amplitude_region_lock, config_path)
     print("Patching amplitude settings to", amplitude_enabled, amplitude_region_lock, config_path)
     local enabled_value = amplitude_enabled and "true" or "false"
     local region_lock_value = amplitude_region_lock and "true" or "false"
@@ -135,7 +135,7 @@ function patch_amplitude_settings(amplitude_enabled, amplitude_region_lock, conf
 
 end
 
-function patch_ab_testing(ab_testing_enabled, force_version_enabled, force_version, force_version_creation,
+local function patch_ab_testing(ab_testing_enabled, force_version_enabled, force_version, force_version_creation,
                           ab_tester_path)
     print("Patching ab testing settings to", ab_testing_enabled, force_version_enabled, force_version,
         force_version_creation, ab_tester_path)
@@ -178,7 +178,7 @@ function patch_ab_testing(ab_testing_enabled, force_version_enabled, force_versi
     print("Patched ab testing")
 end
 
-function patch_custom_api_sandbox(custom_api_path)
+local function patch_custom_api_sandbox(custom_api_path)
     print("Patching custom API sandbox to false in", custom_api_path)
     local text = read_file(custom_api_path)
     local new_text, count = text:gsub(
@@ -197,7 +197,7 @@ function patch_custom_api_sandbox(custom_api_path)
     print("Patched custom API sandbox")
 end
 
-function patch_game_project(platform, version, version_code, bundle_version, GAME_PROJECT_PATH)
+local function patch_game_project(platform, version, version_code, bundle_version, GAME_PROJECT_PATH)
 
     print("Patching game project to", platform, version, version_code, bundle_version, GAME_PROJECT_PATH)
     local project_text = read_file(GAME_PROJECT_PATH)

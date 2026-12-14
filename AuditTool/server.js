@@ -3,9 +3,9 @@ const https = require('https');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { isProxyRequest, handleProxyRequest } = require('./proxy.cjs');
-const { isSizesRequest, handleSizesRequest } = require('./sizes-api.cjs');
-const { isBuildsRequest, handleBuildsRequest } = require('./builds-api.cjs');
+const { isProxyRequest, handleProxyRequest } = require('./proxy.js');
+const { isSizesRequest, handleSizesRequest } = require('./sizes-api.js');
+const { isBuildsRequest, handleBuildsRequest } = require('./builds-api.js');
 
 const PORT = Number(process.argv[2] || process.env.PORT || 8080);
 const ROOT = __dirname;

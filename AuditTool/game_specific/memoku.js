@@ -40,7 +40,7 @@ function patchNetwork() {
     }
 
     window.__auditAddResponseHook('initialize', (data, info) => {
-        window.parent.send('custom', 'Sudoku initialize response', data, undefined, 'log');
+        window.parent.send('custom', 'Memoku initialize response', data, undefined, 'log');
 
         data.date = today;
 
@@ -50,5 +50,5 @@ function patchNetwork() {
 
 
 async function addTests() {
-    window.AuditTool.addTests(testsJson, 'Sudoku');
+    window.AuditTool.addTests(testsJson, 'Memoku');
 }
