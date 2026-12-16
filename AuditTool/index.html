@@ -17,20 +17,12 @@
             import { createGamePanel } from './panels/game-panel.js';
             import { createEventLogPanel } from './panels/event-log-panel.js';
             import { createStatsPanel } from './panels/stats-panel.js';
-
-            const LAYOUT = {
-                columns: '320px 1fr 420px',
-                rows: '1fr auto',
-                gap: '8px',
-                areas: [
-                    'tests game  log',
-                    'tests stats log',
-                ],
-            };
+            import { createLayout } from './panels/layout.js';
 
             const bus = new EventTarget();
 
-            document.getElementById('banner').replaceWith(createBanner());
+            const banner = createBanner();
+            document.getElementById('banner').replaceWith(banner);
 
             const panels = {
                 tests: createTestsPanel({ bus }),
@@ -40,15 +32,9 @@
             };
 
             const grid = document.getElementById('grid');
-            grid.style.gridTemplateColumns = LAYOUT.columns;
-            grid.style.gridTemplateRows = LAYOUT.rows;
-            grid.style.gridTemplateAreas = LAYOUT.areas.map(r => `"${r}"`).join(' ');
-            grid.style.gap = LAYOUT.gap;
-
-            for (const [area, element] of Object.entries(panels)) {
-                element.style.gridArea = area;
-                grid.appendChild(element);
-            }
+            grid.append(...Object.values(panels));
+            const layout = createLayout(grid, panels);
+            banner.querySelector('.options-button').before(layout.toolbar);
         </script>
     </body>
 

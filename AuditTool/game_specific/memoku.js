@@ -20,11 +20,6 @@ export function init(gameConfig) {
             await writeDefoldSaves(storage_key, stored_data);
             console.log('Saves written', Object.keys(stored_data));
         };
-
-        window.parent.deleteSave = async () => {
-            await deleteDefoldSave(storage_key);
-            window.location.reload();
-        };
     });
 
     getDefoldSaveSize().then(size => { 

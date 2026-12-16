@@ -29,6 +29,8 @@
         FakeDate.UTC = NativeDate.UTC;
         FakeDate.FormattedNow = () => {const date = new Date(FakeDate.now()); return date.getFullYear() + '-' + (date.getMonth() + 1) + '-' + date.getDate();};
         window.Date = FakeDate;
+    } else {
+        window.Date.FormattedNow = () => {const date = new Date(); return date.getFullYear() + '-' + (date.getMonth() + 1) + '-' + date.getDate();};
     }
 
     function send(type, name, data, level) {

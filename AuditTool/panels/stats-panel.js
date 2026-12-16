@@ -6,6 +6,11 @@ const TEXT = {
     en: {
         title: 'Stats',
         reset: 'Reset',
+        tiles: 'Tiles',
+        tilesTitle: 'Choose which tiles to show',
+        hideTile: 'Hide tile',
+        showAll: 'Show all',
+        allHidden: 'All tiles are hidden. Use "Tiles" to show them again.',
         fps: 'FPS',
         frameTime: 'Frame time',
         jsHeap: 'JS heap',
@@ -34,6 +39,11 @@ const TEXT = {
     nl: {
         title: 'Statistieken',
         reset: 'Reset',
+        tiles: 'Tegels',
+        tilesTitle: 'Kies welke tegels zichtbaar zijn',
+        hideTile: 'Tegel verbergen',
+        showAll: 'Alles tonen',
+        allHidden: 'Alle tegels zijn verborgen. Gebruik "Tegels" om ze weer te tonen.',
         fps: 'FPS',
         frameTime: 'Frametijd',
         jsHeap: 'JS-heap',
@@ -68,6 +78,7 @@ function tr(key, ...args) {
 
 const TILES = ['fps', 'frameTime', 'jsHeap', 'wasm', 'buildSize', 'downloaded', 'loadTime', 'saveSize'];
 const SPARKLINES = ['fps', 'jsHeap', 'wasm'];
+const HIDDEN_TILES_KEY = 'audit-tool:stats-hidden-tiles';
 
 export function createStatsPanel({ bus } = {}) {
     const root = document.createElement('section');
@@ -77,20 +88,78 @@ export function createStatsPanel({ bus } = {}) {
             <h2 class="panel-title" data-i18n="title"></h2>
             <span class="stats-status"></span>
             <span class="spacer"></span>
+            <button class="btn" type="button" data-action="tiles" popovertarget="stats-tiles-menu"
+                data-i18n="tiles" data-i18n-title="tilesTitle"></button>
             <button class="btn" type="button" data-action="reset" data-i18n="reset"></button>
         </header>
+        <div class="stats-tiles-menu" id="stats-tiles-menu" popover>
+            ${TILES.map(key => `
+                <label class="stats-tile-option">
+                    <input type="checkbox" data-tile="${key}">
+                    <span data-i18n="${key}"></span>
+                </label>`).join('')}
+            <button class="btn" type="button" data-action="show-all" data-i18n="showAll"></button>
+        </div>
         <div class="stats-grid">
             ${TILES.map(key => `
                 <div class="stat" data-stat="${key}">
+                    <button class="stat-hide" type="button" data-hide-tile="${key}" data-i18n-title="hideTile">✕</button>
                     <span class="stat-label" data-i18n="${key}"></span>
                     <span class="stat-value">—</span>
                     <span class="stat-sub"></span>
                     ${SPARKLINES.includes(key) ? '<svg class="stat-spark" viewBox="0 0 60 20" preserveAspectRatio="none"><polyline vector-effect="non-scaling-stroke"/></svg>' : ''}
                 </div>`).join('')}
         </div>
+        <div class="log-empty stats-empty" data-i18n="allHidden" hidden></div>
     `;
 
     const statusLabel = root.querySelector('.stats-status');
+    const tilesButton = root.querySelector('[data-action="tiles"]');
+    const tilesMenu = root.querySelector('.stats-tiles-menu');
+    const emptyMessage = root.querySelector('.stats-empty');
+    let hiddenTiles = loadHiddenTiles();
+
+    function applyHiddenTiles() {
+        for (const key of TILES) {
+            const hidden = hiddenTiles.includes(key);
+            root.querySelector(`[data-stat="${key}"]`).hidden = hidden;
+            tilesMenu.querySelector(`[data-tile="${key}"]`).checked = !hidden;
+        }
+        emptyMessage.hidden = hiddenTiles.length < TILES.length;
+    }
+
+    function setTileHidden(key, hidden) {
+        hiddenTiles = hiddenTiles.filter(k => k !== key);
+        if (hidden) hiddenTiles.push(key);
+        try {
+            localStorage.setItem(HIDDEN_TILES_KEY, JSON.stringify(hiddenTiles));
+        } catch { /* storage unavailable */ }
+        applyHiddenTiles();
+    }
+
+    root.querySelector('.stats-grid').addEventListener('click', e => {
+        const button = e.target.closest('[data-hide-tile]');
+        if (button) setTileHidden(button.dataset.hideTile, true);
+    });
+    tilesMenu.addEventListener('change', e => {
+        if (e.target.dataset.tile) setTileHidden(e.target.dataset.tile, !e.target.checked);
+    });
+    tilesMenu.querySelector('[data-action="show-all"]').addEventListener('click', () => {
+        TILES.forEach(key => setTileHidden(key, false));
+    });
+
+    // The menu is a popover (top layer, so the panel can't clip it); place it under the button.
+    tilesMenu.addEventListener('toggle', e => {
+        if (e.newState !== 'open') return;
+        const button = tilesButton.getBoundingClientRect();
+        const left = Math.min(button.left, window.innerWidth - tilesMenu.offsetWidth - 8);
+        const below = button.bottom + 4;
+        const top = below + tilesMenu.offsetHeight > window.innerHeight - 8
+            ? Math.max(8, button.top - tilesMenu.offsetHeight - 4)
+            : below;
+        tilesMenu.style.left = `${Math.max(8, left)}px`;
+        tilesMenu.style.top = `${top}px`;
+    });
     const tiles = Object.fromEntries(TILES.map(key => {
         const el = root.querySelector(`[data-stat="${key}"]`);
         return [key, {
@@ -235,8 +304,17 @@ export function createStatsPanel({ bus } = {}) {
         render();
     });
 
+    applyHiddenTiles();
     render();
     return root;
+}
+
+function loadHiddenTiles() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(HIDDEN_TILES_KEY));
+        if (Array.isArray(saved)) return saved.filter(key => TILES.includes(key));
+    } catch { /* storage unavailable or corrupt */ }
+    return [];
 }
 
 function push(list, value) {
